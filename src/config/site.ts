@@ -40,7 +40,7 @@ export const site = {
   cvUrl: '',
 
   /** Optional profile photo in /public (e.g. '/profile.jpg'). Leave '' to show your initials. */
-  photo: '',
+  photo: '/profile.jpg',
 } as const;
 
 export const whatsappLink = (text?: string) =>
