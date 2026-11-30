@@ -1,0 +1,60 @@
+---
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { site, whatsappLink } from '../config/site';
+import { url, type Lang } from '../i18n/utils';
+import { useTranslations } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  body?: string;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const { title = t('cta.title'), body = t('cta.body') } = Astro.props;
+const primaryHref = site.bookingUrl || `${url(lang)}#contact`;
+---
+
+<section class="py-16 sm:py-20">
+  <div class="container-page">
+    <div
+      class="reveal relative overflow-hidden rounded-3xl bg-accent-800 px-6 py-12 text-center sm:px-12 sm:py-16 dark:bg-accent-900"
+    >
+      <div
+        class="pointer-events-none absolute -top-24 -right-24 size-72 rounded-full bg-accent-600/40 blur-3xl"
+        aria-hidden="true"
+      >
+      </div>
+      <div
+        class="pointer-events-none absolute -bottom-24 -left-24 size-72 rounded-full bg-accent-500/30 blur-3xl"
+        aria-hidden="true"
+      >
+      </div>
+      <h2 class="relative text-3xl font-bold tracking-tight text-white sm:text-4xl">{title}</h2>
+      <p class="relative mx-auto mt-4 max-w-xl text-lg text-accent-100">{body}</p>
+      <div class="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <Button
+          href={primaryHref}
+          size="lg"
+          external={!!site.bookingUrl}
+          class="bg-white! text-accent-900! hover:bg-accent-50!"
+        >
+          <Icon name="calendar" />
+          {t('hero.ctaPrimary')}
+        </Button>
+        <Button
+          href={whatsappLink(t('contact.whatsappText'))}
+          size="lg"
+          external
+          class="border border-white/30 text-white! hover:bg-white/10!"
+          variant="ghost"
+        >
+          <Icon name="whatsapp" />
+          WhatsApp
+        </Button>
+      </div>
+    </div>
+  </div>
+</section>

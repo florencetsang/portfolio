@@ -1,0 +1,120 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../config/site';
+import { languages, url, type Lang } from '../i18n/utils';
+import { useTranslations } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  alternates: Record<Lang, string>;
+}
+
+const { lang, alternates } = Astro.props;
+const t = useTranslations(lang);
+const home = url(lang);
+const otherLang = (Object.keys(languages) as Lang[]).find((l) => l !== lang)!;
+
+const links = [
+  { href: `${home}#services`, label: t('nav.services') },
+  { href: `${home}#work`, label: t('nav.work') },
+  { href: `${home}#process`, label: t('nav.process') },
+  { href: url(lang, 'about'), label: t('nav.about') },
+  { href: url(lang, 'blog'), label: t('nav.blog') },
+];
+---
+
+<header
+  class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-md dark:border-slate-800/70 dark:bg-slate-950/85"
+>
+  <nav class="container-page flex h-16 items-center justify-between gap-4" aria-label="Main">
+    <a href={home} class="flex items-center gap-2.5 font-bold text-slate-900 dark:text-white">
+      <span class="grid size-8 place-items-center rounded-lg bg-accent-700 text-sm text-white dark:bg-accent-500 dark:text-slate-950"
+        >FT</span
+      >
+      <span class="text-lg tracking-tight">{site.name}</span>
+    </a>
+
+    <ul class="hidden items-center gap-1 lg:flex">
+      {
+        links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class="rounded-full px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="flex items-center gap-1.5">
+      <a
+        href={alternates[otherLang]}
+        hreflang={otherLang}
+        lang={otherLang === 'zh-hant' ? 'zh-Hant' : 'en'}
+        aria-label={t('lang.switchLabel')}
+        class="rounded-full px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+        >{t('lang.switch')}</a
+      >
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label={t('theme.toggle')}
+        class="rounded-full p-2.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+      >
+        <Icon name="moon" class="size-5 dark:hidden" />
+        <Icon name="sun" class="hidden size-5 dark:block" />
+      </button>
+      <a
+        href={`${home}#contact`}
+        class="ml-1 hidden rounded-full bg-accent-700 px-4 py-2 text-sm font-semibold text-white hover:bg-accent-800 sm:inline-flex dark:bg-accent-500 dark:text-slate-950 dark:hover:bg-accent-400"
+        >{t('nav.contact')}</a
+      >
+      <button
+        type="button"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label={t('nav.menu')}
+        class="rounded-full p-2.5 text-slate-700 hover:bg-slate-100 lg:hidden dark:text-slate-300 dark:hover:bg-slate-800"
+      >
+        <Icon name="menu" class="size-5" />
+      </button>
+    </div>
+  </nav>
+
+  <div id="mobile-menu" class="hidden border-t border-slate-200 lg:hidden dark:border-slate-800" data-menu>
+    <ul class="container-page flex flex-col py-3">
+      {
+        [...links, { href: `${home}#contact`, label: t('nav.contact') }].map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class="block rounded-lg px-3 py-3 font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</header>
+
+<script>
+  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+    const dark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('theme', dark ? 'dark' : 'light');
+  });
+
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const setOpen = (open: boolean) => {
+    toggle?.setAttribute('aria-expanded', String(open));
+    menu?.classList.toggle('hidden', !open);
+  };
+  toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+</script>

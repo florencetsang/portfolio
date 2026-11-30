@@ -1,0 +1,158 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../i18n/utils';
+import { useTranslations } from '../i18n/ui';
+import { renderProject, type Project } from '../lib/content';
+
+interface Props {
+  project: Project;
+  next?: Project;
+}
+
+const { project, next } = Astro.props;
+const { lang } = project;
+const t = useTranslations(lang);
+const { Content } = await renderProject(project);
+
+const facts = [
+  { label: t('case.role'), value: project.role },
+  { label: t('case.year'), value: project.year },
+].filter((f) => f.value);
+---
+
+<BaseLayout
+  lang={lang}
+  title={project.title}
+  description={project.summary}
+  image={project.screenshot?.src}
+  type="article"
+>
+  <article class="py-12 sm:py-20">
+    <div class="container-page">
+      <a
+        href={url(lang, 'projects')}
+        class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-accent-700 dark:text-slate-400 dark:hover:text-accent-400"
+      >
+        <Icon name="arrow-left" class="size-4" />
+        {t('case.back')}
+      </a>
+
+      <header class="mt-6 max-w-3xl">
+        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">{project.title}</h1>
+        <p class="mt-4 text-xl leading-relaxed text-slate-600 dark:text-slate-400">{project.summary}</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          {
+            project.liveUrl && (
+              <Button href={project.liveUrl} external size="lg">
+                {t('work.live')} <Icon name="external" />
+              </Button>
+            )
+          }
+          {
+            project.repoUrl && (
+              <Button href={project.repoUrl} external size="lg" variant="secondary">
+                <Icon name="github" /> {t('work.code')}
+              </Button>
+            )
+          }
+        </div>
+      </header>
+
+      {
+        project.screenshot && (
+          <figure class="mt-12 overflow-hidden rounded-2xl bg-slate-100 shadow-2xl ring-1 ring-slate-900/10 dark:bg-slate-800 dark:ring-white/10">
+            <div class="flex items-center gap-1.5 px-4 py-2.5">
+              <span class="size-3 rounded-full bg-red-400" />
+              <span class="size-3 rounded-full bg-amber-400" />
+              <span class="size-3 rounded-full bg-emerald-400" />
+              {project.liveUrl && (
+                <span class="ml-4 truncate rounded-md bg-white px-3 py-0.5 text-xs text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+                  {project.liveUrl.replace(/^https?:\/\//, '')}
+                </span>
+              )}
+            </div>
+            <Image
+              src={project.screenshot}
+              alt={project.screenshotAlt}
+              widths={[640, 1024, 1600]}
+              sizes="(min-width: 1280px) 1200px, 100vw"
+              loading="eager"
+              class="w-full"
+            />
+          </figure>
+        )
+      }
+
+      <div class="mt-14 grid gap-12 lg:grid-cols-[1fr_18rem]">
+        <div class="prose prose-lg max-w-none prose-slate dark:prose-invert prose-headings:tracking-tight prose-a:text-accent-700 dark:prose-a:text-accent-400">
+          <Content />
+        </div>
+
+        <aside class="lg:sticky lg:top-24 lg:self-start">
+          <dl class="card space-y-6 p-6">
+            {
+              facts.map((f) => (
+                <div>
+                  <dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">{f.label}</dt>
+                  <dd class="mt-1 font-medium">{f.value}</dd>
+                </div>
+              ))
+            }
+            {
+              project.stack.length > 0 && (
+                <div>
+                  <dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">{t('case.stack')}</dt>
+                  <dd class="mt-2 flex flex-wrap gap-1.5">
+                    {project.stack.map((s) => (
+                      <span class="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium dark:bg-slate-800">{s}</span>
+                    ))}
+                  </dd>
+                </div>
+              )
+            }
+            {
+              (project.liveUrl || project.repoUrl) && (
+                <div>
+                  <dt class="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">{t('case.links')}</dt>
+                  <dd class="mt-2 space-y-1.5 text-sm font-medium">
+                    {project.liveUrl && (
+                      <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 text-accent-700 hover:underline dark:text-accent-400">
+                        <Icon name="external" class="size-4" /> {t('work.live')}
+                      </a>
+                    )}
+                    {project.repoUrl && (
+                      <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 text-accent-700 hover:underline dark:text-accent-400">
+                        <Icon name="github" class="size-4" /> {t('work.code')}
+                      </a>
+                    )}
+                  </dd>
+                </div>
+              )
+            }
+          </dl>
+        </aside>
+      </div>
+
+      {
+        next && (
+          <a
+            href={url(lang, `projects/${next.slug}`)}
+            class="group mt-16 flex items-center justify-between gap-4 border-t border-slate-200 pt-8 dark:border-slate-800"
+          >
+            <span>
+              <span class="block text-sm text-slate-500 dark:text-slate-400">{t('work.caseStudy')}</span>
+              <span class="text-2xl font-bold group-hover:text-accent-700 dark:group-hover:text-accent-400">{next.title}</span>
+            </span>
+            <Icon name="arrow-right" class="size-6 transition-transform group-hover:translate-x-1" />
+          </a>
+        )
+      }
+    </div>
+  </article>
+
+  <CtaBanner lang={lang} title={t('case.cta.title')} body={t('case.cta.body')} />
+</BaseLayout>

@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { type Lang } from '../i18n/utils';
+import { useTranslations } from '../i18n/ui';
+import { getProjects } from '../lib/content';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const projects = await getProjects(lang);
+
+// Tags used by at least two projects become filter buttons.
+const counts = new Map<string, number>();
+projects.flatMap((p) => p.tags).forEach((tag) => counts.set(tag, (counts.get(tag) ?? 0) + 1));
+const filters = [...counts].filter(([, n]) => n > 1).sort((a, b) => b[1] - a[1]).map(([tag]) => tag);
+---
+
+<BaseLayout lang={lang} title={t('work.indexTitle')} description={t('work.indexSubtitle')}>
+  <section class="py-16 sm:py-24">
+    <div class="container-page">
+      <SectionHeading as="h1" eyebrow={t('work.eyebrow')} title={t('work.indexTitle')} subtitle={t('work.indexSubtitle')} />
+
+      {
+        filters.length > 0 && (
+          <div class="mt-10 flex flex-wrap justify-center gap-2" role="group" aria-label="Filter" data-filters>
+            {['', ...filters].map((tag) => (
+              <button
+                type="button"
+                data-filter={tag}
+                aria-pressed={tag === '' ? 'true' : 'false'}
+                class="rounded-full border border-slate-300 px-4 py-1.5 text-sm font-medium transition-colors hover:border-accent-600 aria-pressed:border-accent-700 aria-pressed:bg-accent-700 aria-pressed:text-white dark:border-slate-700 dark:aria-pressed:border-accent-500 dark:aria-pressed:bg-accent-500 dark:aria-pressed:text-slate-950"
+              >
+                {tag || t('work.all')}
+              </button>
+            ))}
+          </div>
+        )
+      }
+
+      <div class="mt-12 grid gap-8 md:grid-cols-2" data-project-grid>
+        {projects.map((project) => <ProjectCard project={project} headingLevel="h2" />)}
+      </div>
+    </div>
+  </section>
+  <CtaBanner lang={lang} />
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-project-grid] > article');
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => {
+      const tag = button.dataset.filter ?? '';
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      cards.forEach((card) => {
+        card.hidden = tag !== '' && !(card.dataset.tags ?? '').split('|').includes(tag);
+      });
+    }),
+  );
+</script>

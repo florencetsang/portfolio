@@ -1,0 +1,17 @@
+---
+import type { GetStaticPaths } from 'astro';
+import View from '../../../views/ProjectView.astro';
+import { getProjects } from '../../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects('zh-hant');
+  return projects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: { project, next: projects[(i + 1) % projects.length] },
+  }));
+}) satisfies GetStaticPaths;
+
+const { project, next } = Astro.props;
+---
+
+<View project={project} next={next} />

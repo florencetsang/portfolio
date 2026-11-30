@@ -1,0 +1,184 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+import SectionHeading from './SectionHeading.astro';
+import { site, whatsappLink } from '../config/site';
+import { url, type Lang } from '../i18n/utils';
+import { useTranslations } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const channels: { href: string; icon: IconName; label: string; hint: string; external: boolean }[] = [
+  {
+    href: whatsappLink(t('contact.whatsappText')),
+    icon: 'whatsapp',
+    label: t('contact.whatsapp'),
+    hint: `${site.contact.whatsappDisplay} · ${t('contact.whatsappHint')}`,
+    external: true,
+  },
+  {
+    href: `mailto:${site.contact.email}`,
+    icon: 'mail',
+    label: t('contact.email'),
+    hint: site.contact.email,
+    external: false,
+  },
+  {
+    href: site.contact.linkedin,
+    icon: 'linkedin',
+    label: t('contact.linkedin'),
+    hint: t('contact.linkedinHint'),
+    external: true,
+  },
+];
+if (site.bookingUrl) {
+  channels.unshift({
+    href: site.bookingUrl,
+    icon: 'calendar',
+    label: t('contact.book'),
+    hint: t('contact.bookHint'),
+    external: true,
+  });
+}
+
+const action = site.formspreeId ? `https://formspree.io/f/${site.formspreeId}` : undefined;
+const types = ['web', 'mobile', 'ai', 'mvp', 'support', 'other'] as const;
+const budgets = ['unsure', 's', 'm', 'l', 'xl'] as const;
+---
+
+<section id="contact" class="scroll-mt-16 bg-slate-50 py-20 sm:py-28 dark:bg-slate-900/40">
+  <div class="container-page">
+    <SectionHeading eyebrow={t('contact.eyebrow')} title={t('contact.title')} subtitle={t('contact.subtitle')} />
+
+    <div class="mt-14 grid gap-8 lg:grid-cols-5">
+      <ul class="reveal flex flex-col gap-3 lg:col-span-2">
+        {
+          channels.map((c) => (
+            <li>
+              <a
+                href={c.href}
+                target={c.external ? '_blank' : undefined}
+                rel={c.external ? 'noopener noreferrer' : undefined}
+                class="card group flex items-center gap-4 p-5 transition hover:border-accent-600 hover:shadow-md dark:hover:border-accent-500"
+              >
+                <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-accent-50 text-accent-700 transition-colors group-hover:bg-accent-700 group-hover:text-white dark:bg-accent-950 dark:text-accent-400">
+                  <Icon name={c.icon} class="size-6" />
+                </span>
+                <span class="min-w-0">
+                  <span class="block font-semibold text-slate-900 dark:text-white">{c.label}</span>
+                  <span class="block truncate text-sm text-slate-500 dark:text-slate-400">{c.hint}</span>
+                </span>
+                <Icon name="arrow-right" class="ml-auto size-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <form
+        class="reveal card p-6 sm:p-8 lg:col-span-3"
+        method="POST"
+        action={action}
+        data-contact-form
+        data-success={t('form.success')}
+        data-error={t('form.error')}
+        data-sending={t('form.sending')}
+      >
+        {
+          !action && (
+            <p class="mb-6 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-900">
+              {t('form.notConfigured')}
+            </p>
+          )
+        }
+        <div class="grid gap-5 sm:grid-cols-2">
+          <label class="block">
+            <span class="mb-1.5 block text-sm font-medium text-slate-900 dark:text-white">{t('form.name')}</span>
+            <input class="field" type="text" name="name" autocomplete="name" required />
+          </label>
+          <label class="block">
+            <span class="mb-1.5 block text-sm font-medium text-slate-900 dark:text-white">{t('form.email')}</span>
+            <input class="field" type="email" name="email" autocomplete="email" required />
+          </label>
+          <label class="block">
+            <span class="mb-1.5 block text-sm font-medium text-slate-900 dark:text-white">{t('form.type')}</span>
+            <select class="field" name="project_type">
+              {types.map((type) => <option value={t(`form.type.${type}`)}>{t(`form.type.${type}`)}</option>)}
+            </select>
+          </label>
+          <label class="block">
+            <span class="mb-1.5 block text-sm font-medium text-slate-900 dark:text-white">{t('form.budget')}</span>
+            <select class="field" name="budget">
+              {budgets.map((b) => <option value={t(`form.budget.${b}`)}>{t(`form.budget.${b}`)}</option>)}
+            </select>
+          </label>
+          <label class="block sm:col-span-2">
+            <span class="mb-1.5 block text-sm font-medium text-slate-900 dark:text-white">{t('form.message')}</span>
+            <textarea class="field min-h-36" name="message" rows="5" placeholder={t('form.messagePlaceholder')} required
+            ></textarea>
+          </label>
+        </div>
+        <!-- Honeypot field: bots fill it in, humans never see it. -->
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+        <input type="hidden" name="_language" value={lang} />
+        <input type="hidden" name="_subject" value={`New enquiry from ${new URL(url(lang), Astro.site).host}`} />
+
+        <div class="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-xs text-slate-500 dark:text-slate-400">{t('form.privacy')}</p>
+          <button
+            type="submit"
+            disabled={!action}
+            class="inline-flex items-center justify-center gap-2 rounded-full bg-accent-700 px-6 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-accent-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-accent-500 dark:text-slate-950 dark:hover:bg-accent-400"
+          >
+            <span data-label>{t('form.submit')}</span>
+            <Icon name="arrow-right" class="size-4" />
+          </button>
+        </div>
+        <p data-status role="status" aria-live="polite" class="mt-4 hidden rounded-lg px-4 py-3 text-sm"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+      if (!form.action.startsWith('https://')) return;
+      event.preventDefault();
+      const button = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+      const label = form.querySelector('[data-label]') as HTMLElement;
+      const status = form.querySelector('[data-status]') as HTMLElement;
+      const original = label.textContent;
+
+      button.disabled = true;
+      label.textContent = form.dataset.sending ?? '';
+      const show = (ok: boolean) => {
+        status.textContent = (ok ? form.dataset.success : form.dataset.error) ?? '';
+        status.className = `mt-4 rounded-lg px-4 py-3 text-sm ${
+          ok
+            ? 'bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-200 dark:ring-emerald-900'
+            : 'bg-red-50 text-red-900 ring-1 ring-red-200 dark:bg-red-950/40 dark:text-red-200 dark:ring-red-900'
+        }`;
+      };
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        show(response.ok);
+        if (response.ok) form.reset();
+      } catch {
+        show(false);
+      } finally {
+        button.disabled = false;
+        label.textContent = original;
+      }
+    });
+  });
+</script>

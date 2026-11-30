@@ -1,0 +1,31 @@
+---
+import { site } from '../config/site';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = 'size-24 text-3xl' } = Astro.props;
+const initials = site.name
+  .split(/\s+/)
+  .map((part) => part[0])
+  .join('')
+  .slice(0, 2);
+---
+
+{
+  site.photo ? (
+    <img src={site.photo} alt={site.name} class:list={['rounded-full object-cover', className]} />
+  ) : (
+    <div
+      class:list={[
+        'grid place-items-center rounded-full bg-gradient-to-br from-accent-500 to-accent-800 font-bold text-white',
+        className,
+      ]}
+      role="img"
+      aria-label={site.name}
+    >
+      {initials}
+    </div>
+  )
+}
