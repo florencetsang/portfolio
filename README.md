@@ -1,4 +1,4 @@
-# Florence Tsang · Portfolio & freelance site
+# Florence Tsang Studio · Portfolio & freelance site
 
 A bilingual (English / 繁體中文) portfolio and services website built with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com). It is a static site, so hosting on Vercel is free and fast.
 

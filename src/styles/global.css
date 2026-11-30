@@ -7,19 +7,38 @@
   --font-sans:
     'Inter Variable', 'PingFang HK', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', ui-sans-serif,
     system-ui, sans-serif;
+  --font-display:
+    'Nunito Variable', 'PingFang HK', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', ui-rounded,
+    system-ui, sans-serif;
 
-  /* Accent colour: change these to re-brand the whole site. */
-  --color-accent-50: #effaf8;
-  --color-accent-100: #d7f2ee;
-  --color-accent-200: #b0e4dc;
-  --color-accent-300: #7dcfc4;
-  --color-accent-400: #45b2a6;
-  --color-accent-500: #23968b;
-  --color-accent-600: #177970;
-  --color-accent-700: #16615b;
-  --color-accent-800: #164e4a;
-  --color-accent-900: #15413e;
-  --color-accent-950: #062625;
+  /* Accent colour (warm terracotta): change these to re-brand the whole site. */
+  --color-accent-50: #fdf5f1;
+  --color-accent-100: #fbe8de;
+  --color-accent-200: #f6cdb9;
+  --color-accent-300: #efab8c;
+  --color-accent-400: #e5825c;
+  --color-accent-500: #d9643b;
+  --color-accent-600: #c0502c;
+  --color-accent-700: #a03f25;
+  --color-accent-800: #833522;
+  --color-accent-900: #6b2f20;
+  --color-accent-950: #3a150d;
+
+  /* Neutrals: warm stone tones replace Tailwind's cool slate so every slate-* utility feels warm. */
+  --color-slate-50: #faf7f4;
+  --color-slate-100: #f4eee8;
+  --color-slate-200: #e8dfd6;
+  --color-slate-300: #d7cabd;
+  --color-slate-400: #a8998b;
+  --color-slate-500: #7c6e62;
+  --color-slate-600: #5e5249;
+  --color-slate-700: #4a3f37;
+  --color-slate-800: #332a24;
+  --color-slate-900: #241e1a;
+  --color-slate-950: #171210;
+
+  /* Soft cream page background (light mode). */
+  --color-cream: #fdf9f5;
 }
 
 @layer base {
@@ -29,13 +48,13 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-white text-slate-700 antialiased dark:bg-slate-950 dark:text-slate-300;
+    @apply bg-cream text-slate-700 antialiased dark:bg-slate-950 dark:text-slate-300;
   }
   h1,
   h2,
   h3,
   h4 {
-    @apply text-slate-900 dark:text-white;
+    @apply font-display text-slate-900 dark:text-white;
     text-wrap: balance;
   }
   :focus-visible {
@@ -65,10 +84,10 @@
     @apply text-sm font-semibold tracking-wide text-accent-700 uppercase dark:text-accent-400;
   }
   .card {
-    @apply rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900;
+    @apply rounded-3xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900;
   }
   .field {
-    @apply block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-accent-600 focus:ring-2 focus:ring-accent-600/20 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white;
+    @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-accent-600 focus:ring-2 focus:ring-accent-600/20 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-white;
   }
 }
 
