@@ -15,7 +15,15 @@ const initials = site.person
 
 {
   site.photo ? (
-    <img src={site.photo} alt={site.person} class:list={['rounded-full object-cover', className]} />
+    <img
+      src={site.photo}
+      alt={site.person}
+      width="361"
+      height="361"
+      loading="lazy"
+      decoding="async"
+      class:list={['rounded-full object-cover ring-4 ring-accent-200 dark:ring-accent-900', className]}
+    />
   ) : (
     <div
       class:list={[
