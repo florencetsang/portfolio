@@ -3,11 +3,13 @@
  * Anything left as an empty string ('') is hidden on the site automatically.
  */
 export const site = {
-  name: 'Florence Tsang',
+  name: 'Florence Tsang Studio',
+  /** Your personal name (About page, avatar initials, founder in search data). */
+  person: 'Florence Tsang',
   /** Shown in the browser tab and in search results. */
   title: {
-    en: 'Florence Tsang · Software Engineer for Hire',
-    'zh-hant': 'Florence Tsang · 軟件工程顧問',
+    en: 'Florence Tsang Studio · Software Engineer for Hire',
+    'zh-hant': 'Florence Tsang Studio · 軟件工程顧問',
   },
   description: {
     en: 'I design and build reliable web and mobile apps for small businesses, churches, non-profits and startups in Hong Kong and beyond.',
